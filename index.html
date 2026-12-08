@@ -1,15 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lotería — receptor</title>
+  <title>Lotería — receptor de sonda</title>
+  <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
   <style>
-    html, body { height: 100%; margin: 0; background: #1b1b1b; color: #f4ecd8; font-family: sans-serif; }
-    body { display: flex; align-items: center; justify-content: center; font-size: 4vw; }
+    html, body { height: 100%; margin: 0; background: #151515; color: #f4ecd8; font-family: sans-serif; }
+    #marco { box-sizing: border-box; width: 100vw; height: 100vh; padding: 5vh 5vw; display: flex; flex-direction: column; }
+    #cab { font-size: 3vw; font-weight: bold; display: flex; gap: 3vw; }
+    #cuerpo { flex: 1; display: flex; gap: 3vw; min-height: 0; margin-top: 2vh; }
+    #carta { height: 80%; width: auto; max-width: 40vw; object-fit: contain; background: #222; align-self: flex-start; }
+    #bitacora { flex: 1; font-family: monospace; font-size: 2vw; white-space: pre-wrap; overflow: hidden; }
   </style>
 </head>
 <body>
-  Lotería — receptor en preparación
+  <div id="marco">
+    <div id="cab"><span id="version">SONDA</span><span id="estado">CARGANDO</span></div>
+    <div id="cuerpo"><img id="carta" alt=""><div id="bitacora"></div></div>
+  </div>
+  <script src="./sonda.js?v=1"></script>
 </body>
 </html>
