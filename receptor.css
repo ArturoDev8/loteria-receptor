@@ -1,0 +1,115 @@
+/* Vista de la tele (16:9). Solo vh/vw; ningun texto por debajo de 3.4vh (minimo pedido 3.3vh); zona segura 5vh 5vw. */
+@font-face { font-family: 'Merriweather'; font-weight: 700; src: url('fuentes/merriweather_bold.ttf') format('truetype'); }
+@font-face { font-family: 'Merriweather'; font-weight: 900; src: url('fuentes/merriweather_black.ttf') format('truetype'); }
+@font-face { font-family: 'Nunito Sans'; font-weight: 400; src: url('fuentes/nunito_sans_regular.ttf') format('truetype'); }
+@font-face { font-family: 'Nunito Sans'; font-weight: 600; src: url('fuentes/nunito_sans_semibold.ttf') format('truetype'); }
+@font-face { font-family: 'Nunito Sans'; font-weight: 700; src: url('fuentes/nunito_sans_bold.ttf') format('truetype'); }
+
+:root {
+  --papel: #F4EAD5; --superficie: #FBF5E8; --tinta: #3A2718; --tintaSuave: #6B5440;
+  --rojo: #B23A2E; --anil: #1F4E79; --ocre: #C98B2B; --turquesa: #2E7D7A; --filete: #8A6A4A;
+}
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--papel); color: var(--tinta);
+  font-family: 'Nunito Sans', sans-serif; font-weight: 400; }
+body { background-image: linear-gradient(160deg, #F7EFDD 0%, #F0E3C8 100%); }
+#lienzo { box-sizing: border-box; position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; padding: 5vh 5vw; overflow: hidden; }
+.pantalla { box-sizing: border-box; width: 100%; height: 100%; position: relative; display: flex; }
+.titulo { font-family: 'Merriweather', serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.25vh; line-height: 1.1; margin: 0; }
+.rotulo { font-weight: 700; text-transform: uppercase; letter-spacing: 0.4vh; font-size: 3.4vh; color: var(--rojo); line-height: 1.2; }
+.suave { color: var(--tintaSuave); }
+
+/* Tarjeta de carta con filete doble */
+.marco { box-sizing: border-box; background: var(--superficie); border: 0.35vh solid var(--filete); border-radius: 1vh;
+  box-shadow: inset 0 0 0 0.5vh var(--superficie), inset 0 0 0 0.7vh var(--filete); overflow: hidden; display: flex;
+  align-items: center; justify-content: center; flex: none; }
+.marco img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cartel { box-sizing: border-box; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 2vh; font-family: 'Merriweather', serif; font-weight: 900; text-transform: uppercase; font-size: 5vh; line-height: 1.15;
+  overflow: hidden; word-break: break-word; }
+.cartel.menor { font-size: 3.4vh; padding: 0.6vh; }
+
+/* Cantando, revision y pausa */
+.carta-grande { height: 90vh; width: 53.75vh; }
+.carta-grande.baja { height: 84vh; width: 50.2vh; align-self: center; }
+.lado { flex: 1; min-width: 0; margin-left: 4vh; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.lado .nombre { font-size: 8vh; max-height: 17.6vh; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lado .frase { font-family: 'Merriweather', serif; font-weight: 400; font-style: italic; font-size: 3.6vh; line-height: 1.3; color: var(--tintaSuave);
+  max-height: 18.8vh; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.historial { display: flex; gap: 1.6vh; align-items: flex-end; }
+.historial .marco { height: 13vh; width: 7.8vh; border-radius: 0.8vh; }
+.historial .marco:first-child { height: 14vh; width: 8.4vh; }
+.contador { font-family: 'Merriweather', serif; font-weight: 900; font-size: 7vh; color: var(--anil); line-height: 1.1; }
+.contador span { font-family: 'Nunito Sans', sans-serif; font-weight: 400; font-size: 3.6vh; color: var(--tintaSuave); margin-left: 1.5vh; }
+.aviso { display: inline-block; align-self: flex-start; font-family: 'Merriweather', serif; font-weight: 900; text-transform: uppercase;
+  font-size: 5.6vh; line-height: 1.15; padding: 0.8vh 2vh; border-radius: 1vh; color: var(--superficie); max-width: 100%; box-sizing: border-box; }
+.aviso.anil { background: var(--anil); }
+.aviso.rojo { background: var(--rojo); letter-spacing: 0.6vh; }
+.aviso.turquesa { background: var(--turquesa); }
+
+/* Pie con sala */
+.pie { display: flex; align-items: center; justify-content: space-between; gap: 2vh; height: 12vh; border-top: 0.3vh solid var(--filete); padding-top: 0.6vh; }
+.pie .datos { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.pie .linea { font-size: 3.8vh; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pie .linea b { color: var(--rojo); }
+.pie .unete { display: flex; align-items: center; gap: 1.6vh; font-size: 3.4vh; color: var(--tintaSuave); flex: none; }
+
+/* QR */
+.qr { background: #fff; border: 0.3vh solid var(--filete); border-radius: 0.6vh; flex: none; box-sizing: border-box; display: block; }
+.qr.pequeno { width: 12vh; height: 12vh; }
+.qr.grande { width: 50vh; height: 50vh; border-width: 0.4vh; }
+
+/* Espera */
+.espera { flex-direction: column; }
+.espera .cabeza { text-align: center; height: 15vh; }
+.espera .cabeza .titulo { font-size: 7.4vh; }
+.espera .cabeza .sub { font-size: 3.8vh; color: var(--tintaSuave); margin-top: 0.8vh; }
+.espera .cuerpo { flex: 1; display: flex; min-height: 0; margin-top: 1vh; }
+.espera .izq { width: 50vh; display: flex; flex-direction: column; align-items: center; flex: none; justify-content: space-between; }
+.espera .sala-num { font-family: 'Merriweather', serif; font-weight: 900; font-size: 9vh; line-height: 1.1; }
+.espera .izq .nota { font-size: 3.4vh; color: var(--tintaSuave); text-align: center; }
+.espera .der { flex: 1; min-width: 0; margin-left: 5vh; display: flex; flex-direction: column; }
+.espera .conteo { font-family: 'Merriweather', serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2vh; font-size: 4.4vh; line-height: 1.2; }
+.espera .listos { font-size: 4vh; font-weight: 700; color: var(--turquesa); line-height: 1.3; }
+.jugadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vh; margin-top: 1.2vh; }
+.jugador { box-sizing: border-box; height: 10vh; background: var(--superficie); border: 0.3vh solid var(--filete); border-radius: 1vh; padding: 0.6vh 1.2vh;
+  display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.jugador .apodo { font-weight: 700; font-size: 4vh; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jugador .estado { font-size: 3.4vh; line-height: 1.1; color: var(--tintaSuave); }
+.jugador.off { opacity: 0.45; }
+.mas { font-size: 3.8vh; font-weight: 700; color: var(--tintaSuave); margin-top: 1vh; line-height: 1.2; }
+.patron .txt { display: flex; align-items: baseline; gap: 3vh; }
+.patron { margin-top: auto; box-sizing: border-box; background: var(--superficie); border: 0.35vh solid var(--filete); border-radius: 1vh; padding: 0.8vh 2.4vh;
+  display: flex; align-items: center; justify-content: space-between; height: 10vh; }
+.patron .rot { font-size: 3.4vh; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3vh; color: var(--tintaSuave); }
+.patron .nom { font-family: 'Merriweather', serif; font-weight: 900; font-size: 6vh; color: var(--rojo); line-height: 1.15; }
+
+/* Listos, terminada, conectando */
+.centro { flex-direction: column; }
+.listos-pantalla { flex-direction: column; }
+.listos-pantalla .medio { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6vh; min-height: 0; }
+.listos-pantalla .carta-reverso { height: 58vh; width: 34.7vh; }
+.listos-pantalla .titulo { font-size: 9vh; max-width: 70vw; }
+.terminada .medio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; gap: 3vh; }
+.terminada .titulo { font-size: 8vh; text-align: center; }
+.ganadores { display: flex; flex-wrap: wrap; gap: 2.4vh; justify-content: center; width: 100%; }
+.ganador { box-sizing: border-box; background: var(--superficie); border: 0.4vh solid var(--ocre); border-radius: 1.4vh; padding: 2vh 4vh;
+  font-family: 'Merriweather', serif; font-weight: 900; font-size: 8vh; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pantalla.conectando { align-items: center; justify-content: center; text-align: center; flex-direction: column; }
+.conectando .titulo { font-size: 8vh; }
+.conectando .sub { font-size: 5vh; color: var(--tintaSuave); margin-top: 2vh; }
+.pantalla.col { flex-direction: column; }
+
+/* Sin senal: franja arriba a la derecha, dentro de la zona segura, fuera de la carta */
+.sinsenal { position: absolute; top: 5vh; right: 5vw; max-width: 48vw; box-sizing: border-box; background: var(--rojo); color: var(--superficie); font-weight: 700;
+  font-size: 3.6vh; line-height: 1.2; padding: 0.7vh 2vh; border-radius: 0.8vh; z-index: 5; white-space: nowrap; }
+
+/* Anti-retencion: deriva muy lenta en espera y pausa (<= 0.8vh / 0.8vw) */
+@keyframes deriva { 0% { transform: translate(0, 0); } 25% { transform: translate(0.8vw, -0.8vh); } 50% { transform: translate(0, 0.8vh); }
+  75% { transform: translate(-0.8vw, -0.4vh); } 100% { transform: translate(0, 0); } }
+.deriva { animation: deriva 120s ease-in-out infinite; width: calc(100% - 1.8vw); height: calc(100% - 1.8vh); margin: 0.9vh 0.9vw; }
+.quieto .deriva { animation: none; }
+
+/* Modo depurar */
+/* Esquina inferior derecha dentro de la zona segura (5vh 5vw), tres renglones, encima de lo que haya. */
+#depurar { position: fixed; right: 5vw; bottom: 5vh; max-width: 40vw; box-sizing: border-box; padding: 0.6vh 1vw; font: 3.4vh/1.3 monospace;
+  color: var(--tinta); background: rgba(251, 245, 232, 0.92); border: 0.2vh solid var(--filete); white-space: pre; overflow: hidden; z-index: 9; }

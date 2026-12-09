@@ -4,22 +4,19 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lotería — receptor de sonda</title>
+  <title>Lotería Mexicana</title>
   <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
-  <style>
-    html, body { height: 100%; margin: 0; background: #151515; color: #f4ecd8; font-family: sans-serif; }
-    #marco { box-sizing: border-box; width: 100vw; height: 100vh; padding: 5vh 5vw; display: flex; flex-direction: column; }
-    #cab { font-size: 3vw; font-weight: bold; display: flex; gap: 3vw; }
-    #cuerpo { flex: 1; display: flex; gap: 3vw; min-height: 0; margin-top: 2vh; }
-    #carta { height: 80%; width: auto; max-width: 40vw; object-fit: contain; background: #222; align-self: flex-start; }
-    #bitacora { flex: 1; font-family: monospace; font-size: 2vw; white-space: pre-wrap; overflow: hidden; }
-  </style>
+  <link rel="stylesheet" href="./receptor.css?v=4b224d4">
 </head>
-<body>
-  <div id="marco">
-    <div id="cab"><span id="version">SONDA</span><span id="estado">CARGANDO</span></div>
-    <div id="cuerpo"><img id="carta" alt=""><div id="bitacora"></div></div>
-  </div>
-  <script src="./sonda.js?v=2"></script>
+<body data-depurar="1">
+  <div id="lienzo"></div>
+  <div id="depurar" hidden></div>
+  <audio id="voz"></audio>
+  <script src="./lib/qrcode.js?v=4b224d4"></script>
+  <script src="./vista.js?v=4b224d4"></script>
+  <script src="./estado.js?v=4b224d4"></script>
+  <script src="./voz.js?v=4b224d4"></script>
+  <script src="./pintar.js?v=4b224d4"></script>
+  <script src="./receptor.js?v=4b224d4"></script>
 </body>
 </html>
