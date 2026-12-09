@@ -1,4 +1,5 @@
-var VERSION = "v1";
+var VERSION = "v2";
+var voz = new Audio();
 var ESPACIO = "urn:x-cast:com.jzkstudios.mibarajaloteriamexicana";
 
 function fnv1a(texto) {
@@ -82,15 +83,18 @@ if (typeof document !== "undefined") {
           else responder(senderId, { t: "error", de: "carta", id: m.id });
         });
       } else if (m.t === "voz") {
-        var a, terminado = false;
+        // v2: un solo <audio> reutilizado. En la LG webOS, v1 (un new Audio por clip, sin soltar)
+        // fallo en el 3.er clip con PIPELINE_ERROR_COULD_NOT_RENDER y la sesion se cerro.
+        var a = voz, terminado = false;
         var fin = function (obj) { if (terminado) return; terminado = true; obj.t = "fin"; obj.n = m.n; responder(senderId, obj); };
         try {
-          a = new Audio("voces/" + m.clip + ".mp3");
-          a.addEventListener("playing", function () { responder(senderId, { t: "sonando", n: m.n, ms: ms() }); });
-          a.addEventListener("ended", function () { fin({ ok: true, dur: Math.round(a.duration * 1000), ms: ms() }); });
-          a.addEventListener("error", function () {
+          a.onplaying = function () { responder(senderId, { t: "sonando", n: m.n, ms: ms() }); };
+          a.onended = function () { fin({ ok: true, dur: Math.round(a.duration * 1000), ms: ms() }); };
+          a.onerror = function () {
             fin({ ok: false, error: "MediaError: " + (a.error ? a.error.code + " " + a.error.message : "?") });
-          });
+          };
+          a.src = "voces/" + m.clip + ".mp3";
+          a.load();
           var p = a.play();
           if (p && p.catch) p.catch(function (e) { fin({ ok: false, error: e.name + ": " + e.message }); });
         } catch (e) {
