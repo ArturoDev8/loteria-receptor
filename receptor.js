@@ -27,13 +27,13 @@
   let protegiendo = false;
   // Se llena en su sitio al llegar medios.json: la voz se crea una sola vez y no hay una vieja sonando por su cuenta.
   const medios = {};
-  const dbg = { sender: '-', k: '-', n: '-', fin: '-', ms: '-' };
+  const dbg = { sender: '-', k: '-', n: '-', fin: '-', ms: '-', fps: '-' };
 
   function pintarDepurar() {
     if (!depurar) return;
     const d = el('depurar');
     d.hidden = false;
-    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms\n' + globalThis.innerWidth + '×' + globalThis.innerHeight + '@' + globalThis.devicePixelRatio;
+    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms · fps ' + dbg.fps + '\n' + globalThis.innerWidth + '×' + globalThis.innerHeight + '@' + globalThis.devicePixelRatio;
   }
 
   // Si el emisor ya se desconectó, CAF puede lanzar: el resto de los efectos (repintar) se aplica igual.
@@ -145,35 +145,44 @@
     });
   }
 
-  // Rebote con requestAnimationFrame: posicion en JS, translate3d a px enteros; en cada choque cambia a otra carta del estilo.
+  // Rebote con requestAnimationFrame: paso fijo por cuadro (sin dt), translate3d a px enteros; en cada choque cambia a otra carta del estilo.
   // Ids 1..54 (T.TOTAL_CARTAS): medios.json solo lista voces, no cartas, asi que no hay lista mas fiable en el receptor.
   let idRaf = 0;
   let manejo = null;
+  let sesion = 0;
   function iniciarRebote(v) {
-    const ancho = globalThis.innerWidth;
-    const alto = globalThis.innerHeight;
-    const tamAlto = Math.round(alto * 0.3);
+    const mia = ++sesion;
+    // Posicion, paso y tamano en px FISICOS enteros (innerWidth x dpr); al CSS se pasa /dpr, asi cada cuadro avanza px fisicos exactos.
+    const dpr = globalThis.devicePixelRatio || 1;
+    const fisicos = () => ({ ancho: Math.round(globalThis.innerWidth * dpr), alto: Math.round(globalThis.innerHeight * dpr) });
+    const lim0 = fisicos();
+    const tamAlto = Math.round(lim0.alto * 0.3);
     const tam = { ancho: Math.round(tamAlto * 516 / 864), alto: tamAlto };
-    const lim = { ancho, alto };
-    manejo = T.pintarProtector(capa, v, { ancho: tam.ancho, alto: tam.alto });
-    let e = { x: Math.round((ancho - tam.ancho) / 4), y: Math.round((alto - tam.alto) / 4), vx: ancho * 0.06, vy: ancho * 0.035 };
+    manejo = T.pintarProtector(capa, v, { ancho: tam.ancho / dpr, alto: tam.alto / dpr });
+    let e = { x: Math.round((lim0.ancho - tam.ancho) / 4), y: Math.round((lim0.alto - tam.alto) / 4), dx: 1, dy: 1 };
     let carta = 0;
-    let previo = 0;
-    const mover = () => { if (manejo) manejo.mover(Math.round(e.x), Math.round(e.y)); };
+    let inicioFps = null;
+    let cuadros = 0;
+    const mover = () => { if (manejo) manejo.mover(e.x / dpr, e.y / dpr); };
     const cambiarCarta = () => {
       const id = T.siguienteCarta(carta, () => Math.random(), T.TOTAL_CARTAS);
       const ruta = T.rutaCarta(v.estilo, id);
       const img = new Image();
-      img.onload = () => { carta = id; if (manejo) manejo.poner(ruta); };
+      img.onload = () => { if (mia !== sesion) return; carta = id; if (manejo) manejo.poner(ruta); };
       img.onerror = () => { /* se queda la carta actual */ };
       img.src = ruta;
     };
     const cuadro = (ahora) => {
-      const dt = previo ? Math.min(ahora - previo, 100) : 0;
-      previo = ahora;
-      e = T.rebotar(e, dt, lim, tam);
+      e = T.rebotar(e, T.PASO_PX, fisicos(), tam);
       mover();
       if (e.choque) cambiarCarta();
+      if (depurar) {
+        if (inicioFps === null) inicioFps = ahora;
+        else {
+          cuadros++;
+          if (ahora - inicioFps >= 1000) { dbg.fps = Math.round(cuadros * 1000 / (ahora - inicioFps)); cuadros = 0; inicioFps = ahora; pintarDepurar(); }
+        }
+      }
       idRaf = globalThis.requestAnimationFrame(cuadro);
     };
     mover();
