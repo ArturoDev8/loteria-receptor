@@ -216,15 +216,22 @@
     if (v.sinSenal) raiz.appendChild(h('div', 'sinsenal', 'Sin señal del teléfono'));
   }
 
-  // Capa del protector: reverso del estilo actual (o cartel) que rebota despacio; sin texto fijo.
+  // Capa del protector: reverso del estilo actual (o cartel), de tamano fijo en px; el movimiento lo da mover() y poner() cambia la imagen.
+  // opciones = { ancho, alto, base, blobs }. Devuelve { mover(x, y), poner(ruta) }.
   function pintarProtector(capa, v, opciones) {
     opciones = opciones || {};
-    const x = h('div', 'rebote-x');
-    const y = h('div', 'rebote-y');
-    y.appendChild(marcoCarta(v, 0, 'Lotería', 'carta-protector', opciones, false));
-    x.appendChild(y);
+    const marco = marcoCarta(v, 0, 'Lotería', 'carta-protector', opciones, false);
+    if (opciones.ancho) marco.style.width = opciones.ancho + 'px';
+    if (opciones.alto) marco.style.height = opciones.alto + 'px';
     capa.textContent = '';
-    capa.appendChild(x);
+    capa.appendChild(marco);
+    return {
+      mover(x, y) { marco.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)'; },
+      poner(ruta) {
+        const img = marco.firstChild;
+        if (img && img.tagName === 'IMG') img.src = ruta;
+      },
+    };
   }
 
   T.pintar = pintar;

@@ -33,7 +33,7 @@
     if (!depurar) return;
     const d = el('depurar');
     d.hidden = false;
-    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms';
+    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms\n' + globalThis.innerWidth + '×' + globalThis.innerHeight + '@' + globalThis.devicePixelRatio;
   }
 
   // Si el emisor ya se desconectó, CAF puede lanzar: el resto de los efectos (repintar) se aplica igual.
@@ -145,9 +145,47 @@
     });
   }
 
+  // Rebote con requestAnimationFrame: posicion en JS, translate3d a px enteros; en cada choque cambia a otra carta del estilo.
+  // Ids 1..54 (T.TOTAL_CARTAS): medios.json solo lista voces, no cartas, asi que no hay lista mas fiable en el receptor.
+  let idRaf = 0;
+  let manejo = null;
+  function iniciarRebote(v) {
+    const ancho = globalThis.innerWidth;
+    const alto = globalThis.innerHeight;
+    const tamAlto = Math.round(alto * 0.3);
+    const tam = { ancho: Math.round(tamAlto * 516 / 864), alto: tamAlto };
+    const lim = { ancho, alto };
+    manejo = T.pintarProtector(capa, v, { ancho: tam.ancho, alto: tam.alto });
+    let e = { x: Math.round((ancho - tam.ancho) / 4), y: Math.round((alto - tam.alto) / 4), vx: ancho * 0.06, vy: ancho * 0.035 };
+    let carta = 0;
+    let previo = 0;
+    const mover = () => { if (manejo) manejo.mover(Math.round(e.x), Math.round(e.y)); };
+    const cambiarCarta = () => {
+      const id = T.siguienteCarta(carta, () => Math.random(), T.TOTAL_CARTAS);
+      const ruta = T.rutaCarta(v.estilo, id);
+      const img = new Image();
+      img.onload = () => { carta = id; if (manejo) manejo.poner(ruta); };
+      img.onerror = () => { /* se queda la carta actual */ };
+      img.src = ruta;
+    };
+    const cuadro = (ahora) => {
+      const dt = previo ? Math.min(ahora - previo, 100) : 0;
+      previo = ahora;
+      e = T.rebotar(e, dt, lim, tam);
+      mover();
+      if (e.choque) cambiarCarta();
+      idRaf = globalThis.requestAnimationFrame(cuadro);
+    };
+    mover();
+    idRaf = globalThis.requestAnimationFrame(cuadro);
+  }
+
   function quitarProtector() {
     if (!protegiendo) return;
     protegiendo = false;
+    if (idRaf) globalThis.cancelAnimationFrame(idRaf);
+    idRaf = 0;
+    manejo = null;
     if (capa) capa.hidden = true;
   }
 
@@ -155,7 +193,7 @@
     if (protegiendo || !T.protectorActivo(ultimaActividad, Date.now(), plazo)) return;
     protegiendo = true;
     if (capa) {
-      T.pintarProtector(capa, ultimaVista, { blobs });
+      iniciarRebote(ultimaVista);
       capa.hidden = false;
     }
   }
