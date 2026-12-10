@@ -16,7 +16,8 @@
   const system = cast.framework.system;
   const estado = T.crearEstado({ ahora: () => Date.now() });
   // Blobs de las cartas personalizadas del dueño vigente; `ordenBlobs` va del más viejo al más nuevo.
-  const MAXIMO_BLOBS = 64;
+  // Tantos como la rejilla de ¡Lotería! puede pintar: el emisor manda cada personalizada una sola vez por sesión.
+  const MAXIMO_BLOBS = T.REJILLA.maximo;
   const blobs = {};
   const ordenBlobs = [];
   let ultimaVista = T.vistaDe(null);
@@ -24,6 +25,7 @@
   const plazo = depurar ? T.PROTECTOR_DEPURAR_MS : T.PROTECTOR_MS;
   let ultimaActividad = Date.now();
   let pintadas = 0;
+  let generacion = 0;
   let protegiendo = false;
   // Se llena en su sitio al llegar medios.json: la voz se crea una sola vez y no hay una vieja sonando por su cuenta.
   const medios = {};
@@ -33,7 +35,7 @@
     if (!depurar) return;
     const d = el('depurar');
     d.hidden = false;
-    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms · fps ' + dbg.fps + '\n' + globalThis.innerWidth + '×' + globalThis.innerHeight + '@' + globalThis.devicePixelRatio;
+    d.textContent = 'emisor ' + dbg.sender + ' · k ' + dbg.k + '\nn ' + dbg.n + ' · fin ' + dbg.fin + '\nfoto→carta ' + dbg.ms + ' ms · fps ' + dbg.fps + (dbg.rej ? '\nrejilla ' + dbg.rej + ' ms' : '') + '\n' + globalThis.innerWidth + '×' + globalThis.innerHeight + '@' + globalThis.devicePixelRatio;
   }
 
   // Si el emisor ya se desconectó, CAF puede lanzar: el resto de los efectos (repintar) se aplica igual.
@@ -84,10 +86,20 @@
   function pintar(v, t0) {
     ultimaVista = v;
     pintadas++;
+    let casillas = 0;
+    const mia = ++generacion;
+    delete dbg.rej;
+    const tRej = performance.now();
     T.pintar(raiz, v, {
       blobs,
       alCartaPintada() {
         if (depurar && t0) { dbg.ms = Math.round(performance.now() - t0); pintarDepurar(); }
+      },
+      // «rejilla N en X ms»: del momento de pintar al último load/error de las casillas.
+      alCasilla() {
+        if (!depurar || mia !== generacion || !v.rejilla || ++casillas < v.rejilla.ids.length) return;
+        dbg.rej = v.rejilla.ids.length + ' en ' + Math.round(performance.now() - tRej);
+        pintarDepurar();
       },
     });
   }
@@ -138,7 +150,7 @@
       } else if ('cartaLista' in e) {
         guardarBlob(e.cartaLista, e.bytes);
         const v = ultimaVista;
-        if ((v.carta && v.carta.id === e.cartaLista) || v.historial.indexOf(e.cartaLista) >= 0) pintar(v, 0);
+        if ((v.carta && v.carta.id === e.cartaLista) || v.historial.indexOf(e.cartaLista) >= 0 || (v.rejilla && v.rejilla.ids.indexOf(e.cartaLista) >= 0)) pintar(v, 0);
       } else if ('cerrar' in e) {
         ctx.stop();
       }

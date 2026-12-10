@@ -83,6 +83,14 @@ body { background-image: linear-gradient(160deg, #F7EFDD 0%, #F0E3C8 100%); }
 .patron .rot { font-size: 3.4vh; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3vh; color: var(--tintaSuave); }
 .patron .nom { font-family: 'Merriweather', serif; font-weight: 900; font-size: 6vh; color: var(--rojo); line-height: 1.15; }
 
+/* ¡Lotería! del Cantar suelto: la disposición (columnas, tamaños, hueco) la pone pintar.js en línea desde vista.js */
+.loteria { flex-direction: column; }
+.loteria .cabeza { box-sizing: border-box; height: 11vh; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.loteria .cabeza .titulo { font-size: 7vh; color: var(--anil); }
+.rejilla { display: grid; justify-content: center; align-content: center; }
+.casilla { width: 100%; height: 100%; border-width: 0.3vh; border-radius: 0.8vh; box-shadow: none; }
+.casilla.actual { border: 0.7vh solid var(--anil); }
+
 /* Listos, terminada, conectando */
 .centro { flex-direction: column; }
 .listos-pantalla { flex-direction: column; }

@@ -21,7 +21,7 @@
   }
 
   // Imagen de carta: blob de la personalizada, si no la ruta del estilo; si falla, cartel con el texto.
-  function marcoCarta(v, id, texto, clase, opciones, principal) {
+  function marcoCarta(v, id, texto, clase, opciones, principal, alTerminar) {
     const marco = h('div', 'marco ' + clase);
     const cartel = () => {
       marco.textContent = '';
@@ -29,8 +29,8 @@
     };
     const img = document.createElement('img');
     img.alt = '';
-    img.onload = () => { if (principal && opciones.alCartaPintada) opciones.alCartaPintada(true); };
-    img.onerror = () => { cartel(); if (principal && opciones.alCartaPintada) opciones.alCartaPintada(false); };
+    img.onload = () => { if (principal && opciones.alCartaPintada) opciones.alCartaPintada(true); if (alTerminar) alTerminar(); };
+    img.onerror = () => { cartel(); if (principal && opciones.alCartaPintada) opciones.alCartaPintada(false); if (alTerminar) alTerminar(); };
     const blob = opciones.blobs && opciones.blobs[id];
     img.src = blob || (opciones.base || '') + T.rutaCarta(v.estilo, id);
     marco.appendChild(img);
@@ -170,6 +170,35 @@
     return p;
   }
 
+  // ¡Lotería! del Cantar suelto: cabecera de 11vh y rejilla con todas las cantadas; la disposición viene de vista.js (v.rejilla).
+  // opciones.alCasilla() se llama cuando cada casilla termina de cargar o falla.
+  function loteria(v, opciones) {
+    const r = v.rejilla;
+    const p = h('div', 'pantalla loteria');
+    const cabeza = h('div', 'cabeza');
+    cabeza.appendChild(h('h1', 'titulo', T.ROTULO_LOTERIA));
+    const contador = h('div', 'contador');
+    if (v.contador) {
+      contador.textContent = v.contador;
+      contador.appendChild(h('span', '', 'cartas cantadas'));
+    }
+    cabeza.appendChild(contador);
+    const rejilla = h('div', 'rejilla');
+    rejilla.style.display = 'grid';
+    rejilla.style.width = T.REJILLA.ancho + 'vh';
+    rejilla.style.height = T.REJILLA.alto + 'vh';
+    rejilla.style.gap = T.REJILLA.hueco + 'vh';
+    rejilla.style.gridTemplateColumns = 'repeat(' + r.columnas + ', ' + r.ancho + 'vh)';
+    rejilla.style.gridAutoRows = r.alto + 'vh';
+    r.ids.forEach((id) => {
+      const clase = 'casilla' + (v.carta && id === v.carta.id ? ' actual' : '');
+      rejilla.appendChild(marcoCarta(v, id, String(id), clase, opciones, false, opciones.alCasilla));
+    });
+    p.appendChild(cabeza);
+    p.appendChild(rejilla);
+    return p;
+  }
+
   function listos(v, opciones) {
     const p = h('div', 'pantalla listos-pantalla');
     const medio = h('div', 'medio');
@@ -207,6 +236,7 @@
     opciones = opciones || {};
     let p;
     if (v.pantalla === 'cantando' || v.pantalla === 'revision' || v.pantalla === 'pausa') p = conCarta(v, opciones, v.pantalla);
+    else if (v.pantalla === 'loteria' && v.rejilla) p = loteria(v, opciones);
     else if (v.pantalla === 'espera') p = espera(v, opciones);
     else if (v.pantalla === 'listos') p = listos(v, opciones);
     else if (v.pantalla === 'terminada') p = terminada(v);
