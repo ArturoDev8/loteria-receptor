@@ -8,6 +8,7 @@
   const el = (id) => document.getElementById(id);
   const raiz = el('lienzo');
   const audio = el('voz');
+  const quieto = el('quieto');
   const depurar = document.body.getAttribute('data-depurar') === '1';
 
   const ctx = cast.framework.CastReceiverContext.getInstance();
@@ -60,6 +61,16 @@
       audio.removeAttribute('src');
     },
   };
+
+  // Video mudo en bucle para que la tele no ponga su protector de pantalla; se reintenta si algo lo detiene.
+  function mantenerQuieto() {
+    if (!quieto || !quieto.paused) return;
+    try {
+      const p = quieto.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* se reintenta en el siguiente revisar */ }
+  }
+  if (quieto) ['pause', 'ended', 'error', 'stalled'].forEach((ev) => quieto.addEventListener(ev, mantenerQuieto));
 
   const voz = T.crearVoz({ reproductor, medios, enviar });
 
@@ -153,7 +164,8 @@
   ctx.addCustomMessageListener(ESPACIO, (ev) => alMensaje(ev.senderId, ev.data));
 
   pintar(ultimaVista, 0);
-  setInterval(() => aplicar(estado.revisar(), 0), 1000);
+  mantenerQuieto();
+  setInterval(() => { aplicar(estado.revisar(), 0); mantenerQuieto(); }, 1000);
 
   // medios.json: si falla, medios se queda en {} y toda orden contesta sono:false.
   const xhr = new XMLHttpRequest();
