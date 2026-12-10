@@ -9,6 +9,7 @@
   const raiz = el('lienzo');
   const audio = el('voz');
   const quieto = el('quieto');
+  const capa = el('protector');
   const depurar = document.body.getAttribute('data-depurar') === '1';
 
   const ctx = cast.framework.CastReceiverContext.getInstance();
@@ -19,6 +20,11 @@
   const blobs = {};
   const ordenBlobs = [];
   let ultimaVista = T.vistaDe(null);
+  // Protector propio: entra tras `plazo` sin repintados causados por el emisor; revisar() no cuenta como actividad.
+  const plazo = depurar ? T.PROTECTOR_DEPURAR_MS : T.PROTECTOR_MS;
+  let ultimaActividad = Date.now();
+  let pintadas = 0;
+  let protegiendo = false;
   // Se llena en su sitio al llegar medios.json: la voz se crea una sola vez y no hay una vieja sonando por su cuenta.
   const medios = {};
   const dbg = { sender: '-', k: '-', n: '-', fin: '-', ms: '-' };
@@ -77,6 +83,7 @@
   // t0: instante de la foto que trae esta vista (0 en repintados), para el «foto→carta» de depurar.
   function pintar(v, t0) {
     ultimaVista = v;
+    pintadas++;
     T.pintar(raiz, v, {
       blobs,
       alCartaPintada() {
@@ -138,10 +145,26 @@
     });
   }
 
+  function quitarProtector() {
+    if (!protegiendo) return;
+    protegiendo = false;
+    if (capa) capa.hidden = true;
+  }
+
+  function revisarProtector() {
+    if (protegiendo || !T.protectorActivo(ultimaActividad, Date.now(), plazo)) return;
+    protegiendo = true;
+    if (capa) {
+      T.pintarProtector(capa, ultimaVista, { blobs });
+      capa.hidden = false;
+    }
+  }
+
   // Depurar muestra el emisor y el k del dueño que aceptó estado, no los de cualquier mensaje.
   function alMensaje(senderId, data) {
     const t0 = performance.now();
     const efectos = estado.recibir(senderId, data);
+    const antes = pintadas;
     if (depurar) {
       const d = estado.duenoActual();
       if (d) {
@@ -150,6 +173,10 @@
       }
     }
     aplicar(efectos, t0);
+    if (pintadas !== antes) {
+      ultimaActividad = Date.now();
+      quitarProtector();
+    }
     pintarDepurar();
   }
 
@@ -165,7 +192,7 @@
 
   pintar(ultimaVista, 0);
   mantenerQuieto();
-  setInterval(() => { aplicar(estado.revisar(), 0); mantenerQuieto(); }, 1000);
+  setInterval(() => { aplicar(estado.revisar(), 0); mantenerQuieto(); revisarProtector(); }, 1000);
 
   // medios.json: si falla, medios se queda en {} y toda orden contesta sono:false.
   const xhr = new XMLHttpRequest();

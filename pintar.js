@@ -216,5 +216,17 @@
     if (v.sinSenal) raiz.appendChild(h('div', 'sinsenal', 'Sin señal del teléfono'));
   }
 
+  // Capa del protector: reverso del estilo actual (o cartel) que rebota despacio; sin texto fijo.
+  function pintarProtector(capa, v, opciones) {
+    opciones = opciones || {};
+    const x = h('div', 'rebote-x');
+    const y = h('div', 'rebote-y');
+    y.appendChild(marcoCarta(v, 0, 'Lotería', 'carta-protector', opciones, false));
+    x.appendChild(y);
+    capa.textContent = '';
+    capa.appendChild(x);
+  }
+
   T.pintar = pintar;
+  T.pintarProtector = pintarProtector;
 })(globalThis);

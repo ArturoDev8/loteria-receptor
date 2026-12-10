@@ -112,6 +112,15 @@ body { background-image: linear-gradient(160deg, #F7EFDD 0%, #F0E3C8 100%); }
 /* Video silencioso en bucle: webOS no lanza el protector de pantalla mientras haya video reproduciendose. Visible (no oculto) y casi transparente. */
 #quieto { position: fixed; right: 5vw; top: 5vh; width: 1vh; height: 1vh; opacity: 0.02; pointer-events: none; z-index: 1; }
 
+/* Protector propio: negro, por encima de todo salvo depurar; la carta rebota (estilo DVD, ~6vw/s en x) sin pasar de los bordes. */
+#protector { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; background: #000; z-index: 8; overflow: hidden; }
+#protector[hidden] { display: none; }
+#protector .rebote-x { position: absolute; left: 0; top: 0; width: 18vh; height: 30vh; animation: rebote-x 15s linear infinite alternate; }
+#protector .rebote-y { width: 100%; height: 100%; animation: rebote-y 21s linear infinite alternate; }
+#protector .carta-protector { width: 18vh; height: 30vh; }
+@keyframes rebote-x { from { transform: translateX(0); } to { transform: translateX(calc(100vw - 18vh)); } }
+@keyframes rebote-y { from { transform: translateY(0); } to { transform: translateY(70vh); } }
+
 /* Modo depurar */
 /* Esquina inferior derecha dentro de la zona segura (5vh 5vw), tres renglones, encima de lo que haya. */
 #depurar { position: fixed; right: 5vw; bottom: 5vh; max-width: 40vw; box-sizing: border-box; padding: 0.6vh 1vw; font: 3.4vh/1.3 monospace;
